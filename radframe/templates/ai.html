@@ -9,7 +9,7 @@
       <div class="nodes">
         {% for n in cl.nodes %}
         {% set v = hw.get(n.name) or {} %}
-        {% set hot = v.ok and (v.gpu >= 50 or v.cpu >= 50 or v.npu_min >= 20) %}
+        {% set hot = v.ok and ((v.gpu or 0) >= 50 or v.cpu >= 50 or v.npu_min >= 20) %}
         <div class="card node {{ 'down' if not v.ok and not n.ok else ('busy' if n.busy or hot else '') }}">
           <div class="nh"><span class="dot {{ 'live' if n.busy or hot else '' }} {{ 'off' if not v.ok and not n.ok else '' }}"></span><span class="nn">{{ n.name }}</span><span class="nl num">{% if v.ok %}{{ '%.0f'|format(v.temp) }}&deg;C &middot; {{ '%.0f'|format(v.power_w) }} W{% else %}no vitals{% endif %}</span></div>
           {% set tp = (v.procs or [None])[0] %}
@@ -18,7 +18,7 @@
           <div class="vit num">
             {% for key, lab, col in [('cpu','CPU','var(--cpu)'), ('gpu','GPU','var(--gpu)'), ('vram','VRAM','#7c5cff'), ('ram','RAM','var(--mem)'), ('npu_min','NPU','var(--disk)')] %}
             {% set pct = [[v[key] or 0, 0]|max, 100]|min %}
-            <div class="vm {{ pct|level if key in ('vram', 'ram') else '' }}"><div class="v">{{ '%.0f'|format(pct) }}</div><div class="b"><i style="height:{{ '%.0f'|format(pct) }}%;background:{{ col }}"></i></div><div class="l">{{ lab }}</div></div>
+            <div class="vm {{ pct|level if key in ('vram', 'ram') else '' }}"><div class="v">{{ '?' if v[key] is none else '%.0f'|format(pct) }}</div><div class="b"><i style="height:{{ '%.0f'|format(pct) }}%;background:{{ col }}"></i></div><div class="l">{{ lab }}</div></div>
             {% endfor %}
           </div>
           <div class="vsub num"><span>{{ v.vram_used|gib }}/{{ v.vram_total|gib }} GB VRAM</span><span>{{ v.ram_used|gib }}/{{ v.ram_total|gib }} GB RAM</span></div>

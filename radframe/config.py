@@ -28,7 +28,7 @@ class Config:
     weather_lat: float | None = None
     weather_lon: float | None = None
     weather_place: str = ""
-    cluster: list[tuple[str, str]] = field(default_factory=list)
+    cluster: list[tuple[str, str | None]] = field(default_factory=list)  # (node name, llama.cpp url or None)
     vitals: list[tuple[str, str]] = field(default_factory=list)  # (node name, ssh target)
 
     @classmethod
@@ -42,7 +42,7 @@ class Config:
             cfg.weather_lat = w.get("latitude")
             cfg.weather_lon = w.get("longitude")
             cfg.weather_place = w.get("place", "")
-            cfg.cluster = [(c["name"], c["url"]) for c in data.get("cluster", [])]
+            cfg.cluster = [(c["name"], c.get("url")) for c in data.get("cluster", [])]  # no url: slot data over SSH
             cfg.vitals = [(c["name"], c.get("ssh", f"inference@{c['name']}")) for c in data.get("cluster", [])]
             if "rotation" in data:
                 cfg.rotation = [(r["dashboard"], int(r["seconds"])) for r in data["rotation"]]

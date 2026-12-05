@@ -16,10 +16,10 @@ from .adapters.calendar_ics import CalendarReader
 from .adapters.claude_code import ClaudeCodeReader
 from .adapters.health import GarminReader, StravaReader
 from .adapters.llm_cluster import ClusterReader
-from .adapters.node_vitals import VitalsReader
+from .adapters.node_vitals import VitalsLog, VitalsReader
 from .adapters.system import SystemSampler
 from .adapters.weather import WeatherReader
-from .config import Config
+from .config import DATA_DIR, Config
 from .feeds.digest_view import calendar_from_digest
 from .feeds.reflex_digest import DigestReader
 from .frame_link import FrameLink
@@ -39,7 +39,8 @@ def create_app(cfg: Config) -> FastAPI:
     calendar = CalendarReader(cfg.calendars_file, tz)
     link = FrameLink(cfg.frame_serial, cfg.port)
     cluster = ClusterReader(cfg.cluster)
-    vitals = VitalsReader(cfg.vitals)
+    vitals = VitalsReader(cfg.vitals, on_llama=cluster.ingest)
+    VitalsLog(vitals, cluster.snapshot, DATA_DIR / "logs")
     garmin = GarminReader(tz)
     strava = StravaReader(tz)
     digest = DigestReader(cfg.reflex_root, cfg.timezone, every_s=cfg.digest_every_s, hours=cfg.digest_hours)
